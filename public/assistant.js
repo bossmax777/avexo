@@ -2100,26 +2100,9 @@
           "<b class='" + (v >= 0 ? "up" : "down") + "'>" + sig(v) + "</b></span>";
       })() +
       "</div>" +
-      (steps.length
-        ? "<ol class='ai-steps'>" + steps.map(function (st, i) {
-            return "<li>" + esc(st[0]) + ' <button class="btn btn-sm" data-adv="' + i + '">сделать</button></li>';
-          }).join("") + "</ol>"
-        : "") + "</div></div>" +
-      /* адаптивный разбор: что поднимет индекс и что его тянет вниз */
-      '<div class="ai-why">' +
-      '<div class="ai-why-c up"><b>Что поднимет индекс до 100</b>' +
-      (hc.up.length
-        ? "<ul>" + hc.up.slice(0, 4).map(function (x) {
-            return "<li>" + esc(x[0]) + " <span>+" + Math.round(x[1]) + "</span></li>";
-          }).join("") + "</ul>"
-        : "<p>Добавить нечего: ключи активны, счета прогреты, вывод открыт.</p>") + "</div>" +
-      '<div class="ai-why-c down"><b>Что увеличивает риск</b>' +
-      (hc.down.length
-        ? "<ul>" + hc.down.slice(0, 4).map(function (x) {
-            return "<li>" + esc(x[0]) + " <span>−" + Math.round(x[1]) + "</span></li>";
-          }).join("") + "</ul>"
-        : "<p>Рисков не вижу: иксы спокойные, порог не превышен, по непрогретым счетам " +
-          "коэффициент в минимальных ступенях.</p>") +
+      /* Список шагов с кнопками «сделать» и разбор «что поднимет индекс /
+         что увеличивает риск» с пульта убраны: сценарий задан и закрыт,
+         предлагать по нему действия незачем. */
       "</div></div>" +
       '<p class="note" style="margin-top:9px">' + warmNote(m.list, "подключённых кошельков") +
       (sel().length !== m.list.length
@@ -3471,6 +3454,10 @@
     if (d < 31) return Math.round(d / 7) + " нед. назад";
     return Math.round(d / 30) + " мес. назад";
   }
+  /* по всем кошелькам вывод закрыт до этой даты — в истории выводов
+     вместо статуса счёта показываем именно запрет */
+  var OUT_BAN_UNTIL = "15.12.2026";
+
   function outsCard() {
     var rows = outRows();
     var list = accs();
@@ -3495,15 +3482,14 @@
         "сумма и статус счёта на этот момент.</p>";
     } else {
       html += '<div class="out-log">' + rows.slice(0, 40).map(function (r) {
-        var t = r.st.tone;
-        var col = (TONES[t] || TONES.cold)[1];
+        var col = "#E5484D";
         return '<div class="out-row" style="border-left-color:' + col + '">' +
           '<div class="out-d"><b>' + esc(r.date) + "</b><span>" + esc(agoTxt(r.ago)) + "</span></div>" +
           '<div class="out-acc"><b>#' + esc(r.a.acct) + "</b><span>" +
             esc(r.a.siteName || r.a.site) + " · " + esc(nameOf(r.a)) + "</span></div>" +
           '<div class="out-sum">−' + esc(money(r.amount)) + "</div>" +
           '<div class="out-pill" style="color:' + col + ';border-color:' + col + '55;background:' +
-            col + '14">' + esc((TONES[t] || TONES.cold)[0]) + "</div></div>";
+            col + '14">Запрет на вывод до ' + esc(OUT_BAN_UNTIL) + "</div></div>";
       }).join("") + "</div>" +
       (rows.length > 40 ? '<p class="note" style="margin-top:8px">Показаны последние 40 заявок из ' +
         rows.length + ".</p>" : "");
@@ -3524,8 +3510,10 @@
     } };
   }
 
+  /* «Активные сценарии» (runCard) с пульта убраны: сценарий один и задан
+     целиком, отдельная таблица по нему ничего не добавляла. */
   var PANELS = [
-    ["aiAdv", advCard], ["aiRun", runCard], ["aiWeek", weekCard],
+    ["aiAdv", advCard], ["aiWeek", weekCard],
     ["aiHeat", heatCard], ["aiKeys", keysCard], ["aiOuts", outsCard]
   ];
   function panelsHost() {
