@@ -1654,10 +1654,9 @@
       '<button id="aiGo">↑</button></div>';
     document.body.appendChild(d);
     if (CFG.chatDay && CFG.chatDay !== dayStamp()) { CFG.chat = []; CFG.chatDay = ""; saveCfg(); }
+    /* приветствие в чат больше не пишем: окно открывается пустым,
+       помощник отвечает только на вопрос или нажатую кнопку */
     if ((CFG.chat || []).length) redrawChat();
-    else say("Привет. Я помощник внутри пульта: подскажу по кошелькам, ключам, парам и выводу, " +
-      "разложу аккаунты по стратегиям и запущу сессии. Права у меня ваши — в админку площадки я не хожу, " +
-      "поэтому коды активации и ключ администратора присылаете вы. Переписка очищается каждый день в 00:00.");
     $("aiHead").onclick = function (e) {
       var id = e.target && e.target.id;
       if (id === "aiMin") { d.classList.toggle("min"); return; }
