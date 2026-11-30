@@ -17,13 +17,13 @@
   var FEED_STEP_MS = 12000;     /* примерный шаг между строками ленты */
   var FEED_MAX = 40;            /* сколько строк держим в ленте */
   var WAVE = 0.075;             /* размах колебаний кривой внутри дня */
-  var LOCK_UNTIL = "30.11.2026"; /* до какой даты сценарий показан активным */
-  var NEXT_UNTIL = "07.12.2026"; /* до какой даты идёт следующий сценарий */
+  var LOCK_UNTIL = "08.12.2026"; /* до какой даты сценарий показан активным */
+  var NEXT_UNTIL = "15.12.2026"; /* до какой даты идёт следующий сценарий */
   var NEXT_DAYS = 7;             /* на сколько дней он поставлен в очередь */
   var SERVER_UNTIL = "23.12.2026"; /* до какого числа оплачен сервер */
   var PROXY_UNTIL = "25.12.2026";  /* до какого числа оплачены прокси */
   var WARN_DAYS = 10;              /* за сколько дней плашка краснеет */
-  var PAIRS_FALLBACK = ["BTC/USD", "ETH/USD", "SOL/USD", "XRP/USD"];
+  var PAIRS_FALLBACK = ["XAU/USD", "BTC/USD", "ETH/USD", "SOL/USD", "XRP/USD"];
   /* ориентировочные цены для строк ленты: это демонстрация, не котировки */
   var PRICE = {
     "BTC/USD": [58000, 72000, 2], "ETH/USD": [2800, 4200, 2],
@@ -182,7 +182,7 @@
     box.innerHTML =
       '<div class="lv-head"><h3 style="margin:0">Торговый день</h3>' +
         '<span class="lv-badge" id="lvDate">—</span>' +
-        '<span class="lv-badge" id="lvPairs">крипта</span></div>' +
+        '<span class="lv-badge" id="lvPairs">золото и крипта</span></div>' +
       '<div class="lv-sum" id="lvSum">$0,00</div>' +
       '<div class="lv-sub" id="lvSub">сессия загружается…</div>' +
       '<div class="lv-bar"><i id="lvBar" style="width:0"></i></div>' +
@@ -315,14 +315,14 @@
       box.innerHTML =
         "Сценарий <b>активирован</b> и исполняется до " + LOCK_UNTIL + ". " +
         "Параметры заданы, выбор закрыт.<br>" +
-        "Направление — <b>криптовалюта</b> (" + esc(LV.pairs.join(" · ")) + ") · " +
+        "Направление — <b>золото и криптовалюта</b> (" + esc(LV.pairs.join(" · ")) + ") · " +
         "кошельков в работе: " + n + " · коэффициент за сутки: <b>" +
         num(dayPct, 2) + " %</b> · горизонт: до " + LOCK_UNTIL + ".";
     }
     lockWeek();
   }
 
-  /* параметры сценария проставляем прямо в полях: инструмент — крипта,
+  /* параметры сценария проставляем прямо в полях: инструмент — золото и крипта,
      горизонт — 20 дней, направление в плюс, коэффициент под наши цифры.
      Поля при этом закрыты: это показ уже заданного, а не выбор. */
   function presetForm() {
@@ -365,7 +365,7 @@
       '<div class="muted" style="font-size:12px">Текущий сценарий — исполняется</div>' +
       '<div class="fc-main"><b class="up">' + money(LV.shown) + "</b> " +
       '<span class="muted num">набрано за торговые сутки</span></div>' +
-      '<div class="fc-row"><span>Инструмент</span><b>крипто · ' + esc(LV.pairs.join(" · ")) + "</b></div>" +
+      '<div class="fc-row"><span>Инструмент</span><b>золото и крипто · ' + esc(LV.pairs.join(" · ")) + "</b></div>" +
       '<div class="fc-row"><span>Горизонт сценария</span><b>20 дней · до ' + LOCK_UNTIL + "</b></div>" +
       '<div class="fc-row"><span>Направление</span><b>в плюс</b></div>' +
       '<div class="fc-row"><span>Коэффициент за сутки</span><b class="num">×' +
@@ -430,7 +430,7 @@
       }
       holder.innerHTML =
         '<div class="lv-week-note">Расписание уже активировано и исполняется в ' +
-        "криптовалютном направлении до <b>" + LOCK_UNTIL + "</b>. Коэффициенты " +
+        "направлении по золоту и криптовалюте до <b>" + LOCK_UNTIL + "</b>. Коэффициенты " +
         "проставлены под те суммы, которые идут по сценарию; выбор на этот срок закрыт.</div>" +
         '<div class="ai-week">' + cells + "</div>" +
         '<table class="ai-table" style="margin-top:12px"><tr><th>День</th><th>Пара</th>' +

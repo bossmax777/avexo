@@ -2084,7 +2084,11 @@
       'fill="currentColor" font-weight="700">' + h + "</text></svg>" +
       '<div style="flex:1;min-width:0"><div class="ai-kv">' +
       "<span>Капитал<b>" + money(m.total) + "</b></span>" +
-      "<span>Сессий в работе<b>" + m.run.length + " из " + m.list.length + "</b></span>" +
+      /* при включённом общем сценарии в работе весь парк: отдельных сессий
+         нет, но кошельки торгуют — показывать ноль было бы неверно */
+      "<span>Сессий в работе<b>" +
+        ((window.LV_SHOW && window.LV_SHOW.on) ? m.list.length : m.run.length) +
+        " из " + m.list.length + "</b></span>" +
       "<span>Ключи активны<b>" + m.keys + " из " + m.list.length + "</b></span>" +
       "<span>Средний коэффициент<b>×" + m.avgK.toFixed(2).replace(".", ",") + "</b></span>" +
       "<span>Прогретых кошельков<b class='" + (w.cold.length && w.pct >= 50 ? "down" : "up") + "'>" +
@@ -2869,7 +2873,9 @@
              outs: outs, lastOut: lastOut, age: age, warmAge: warmAge, bal: bal,
              daysLeft: daysLeft, newLeft: newLeft, needSum: needSum, gapLeft: gapLeft,
              /* к выводу готов только прогретый счёт без оговорок */
-             ready: tags.indexOf("warm") >= 0 && tags.length === 1 };
+             /* прогрет только когда выполнены оба условия: сумма на счёте
+                и 90 дней без выводов. Одной суммы мало. */
+             ready: tags.indexOf("warm") >= 0 && tags.length === 1 && daysLeft === 0 };
   }
   var TONES = {
     warm: ["Прогрет, вывод доступен", "#2BA87A"],
