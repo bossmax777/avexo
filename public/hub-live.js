@@ -376,6 +376,8 @@
 
   /* расписание недели: показываем наш план по крипте до LOCK_UNTIL,
      коэффициенты и суммы — те же, что мы ведём вручную */
+  /* Блок «Расписание сценариев на неделю» с пульта убран: сценарий задан на
+     весь срок целиком, расписание по дням только путало. Панель прячем. */
   function lockWeek() {
     var heads = document.querySelectorAll(".panel-head h3");
     for (var i = 0; i < heads.length; i++) {
@@ -383,6 +385,9 @@
       var head = heads[i].parentNode;
       var panel = head.parentNode;
       if (!panel) return;
+      panel.hidden = true;
+      panel.style.display = "none";
+      return;
       var meta = head.querySelector(".muted");
       if (meta) meta.textContent = "активировано до " + LOCK_UNTIL;
 
