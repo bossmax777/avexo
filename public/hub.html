@@ -557,9 +557,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
       </div>
 
-      <div class="panel">
+      <!-- Блок «Журнал помощника» убран: сценарий идёт один и целиком,
+           построчный журнал по нему ничего не добавлял. Сами элементы
+           оставлены скрытыми, чтобы код, который в них пишет, не падал. -->
+      <div class="panel" hidden style="display:none">
         <div class="panel-head"><h3>Журнал помощника</h3><span class="muted" id="logMeta">—</span></div>
-        <div class="log" id="logBox"><p class="muted" style="font-size:13px">Журнал появится после запуска сессии.</p></div>
+        <div class="log" id="logBox"></div>
       </div>
     </div>
   </div>
