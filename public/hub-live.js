@@ -486,6 +486,22 @@
   }
 
   /* ---------- строки ленты ---------- */
+  /* Пары, по которым прямо сейчас могут идти сделки: крипта круглосуточно,
+     золото и акции — только в часы своей сессии. Расписание считает сама
+     страница пульта (mktOpen/pairKind), здесь мы им просто пользуемся. */
+  function openPairs() {
+    var ps = LV.pairs && LV.pairs.length ? LV.pairs : PAIRS_FALLBACK;
+    try {
+      if (typeof pairKind === "function" && typeof mktOpen === "function") {
+        var o = ps.filter(function (p) { return pairKind(p) === "crypto" || mktOpen(); });
+        if (o.length) return o;
+        var c = ps.filter(function (p) { return pairKind(p) === "crypto"; });
+        if (c.length) return c;
+      }
+    } catch (e) {}
+    return ps;
+  }
+
   function price(pair, r) {
     var p = PRICE[pair] || [100, 200, 2];
     var v = p[0] + (p[1] - p[0]) * r();
@@ -494,7 +510,8 @@
   function feedLine(bucket) {
     var r = rngOf(seedOf(LV.date + "|" + bucket + "|" + LV.pairs.join()
       + "|" + (window.LOAD_SALT || 0)));
-    var pair = LV.pairs[Math.floor(r() * LV.pairs.length)] || PAIRS_FALLBACK[0];
+    var ps = openPairs();
+    var pair = ps[Math.floor(r() * ps.length)] || PAIRS_FALLBACK[0];
     var t = new Date(LV.start0 + bucket * FEED_STEP_MS);
     var p = function (n) { return (n < 10 ? "0" : "") + n; };
     var time = p(t.getHours()) + ":" + p(t.getMinutes()) + ":" + p(t.getSeconds());
@@ -542,7 +559,7 @@
     }
 
     el("lvDate").textContent = "день " + LV.date;
-    el("lvPairs").textContent = LV.pairs.join(" · ");
+    el("lvPairs").textContent = openPairs().join(" · ");
     el("lvSum").textContent = money(LV.shown);
     el("lvBar").style.width = Math.max(0, Math.min(100, p * 100)).toFixed(1) + "%";
     var left = Math.max(0, c.end - now);

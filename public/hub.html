@@ -1037,12 +1037,16 @@ function histDays(a){
   return it.__byDate;
 }
 function pairAt(a,t){
-  /* пока идёт криптосценарий, сделки могут быть только по его парам:
-     золото и акции до конца срока не торгуются */
+  /* Сделки идут только по парам текущего сценария. Золото и акции попадают
+     в журнал лишь в часы своей сессии: ночью и в выходные по ним сделок быть
+     не может, круглосуточно торгуется только крипта. */
   const LVS=window.LV_SHOW;
   if(LVS&&LVS.on&&LVS.pairs&&LVS.pairs.length){
+    let ps=LVS.pairs.filter(p=>allDay(p)||mktOpen(t));
+    if(!ps.length) ps=LVS.pairs.filter(p=>allDay(p));
+    if(!ps.length) ps=LVS.pairs;
     const n=Math.abs(Math.floor(t/3600000)+(Number(String(a.acct).replace(/\D/g,""))||0));
-    return LVS.pairs[n%LVS.pairs.length];
+    return ps[n%ps.length];
   }
   const d=new Date(t),p2=n=>(n<10?"0":"")+n;
   const key=p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear();
