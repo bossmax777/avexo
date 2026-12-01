@@ -1654,6 +1654,20 @@
       '<button id="aiGo">↑</button></div>';
     document.body.appendChild(d);
     if (CFG.chatDay && CFG.chatDay !== dayStamp()) { CFG.chat = []; CFG.chatDay = ""; saveCfg(); }
+    /* чистим старые служебные сообщения, которые помощник писал сам:
+       приветствие и автонапоминания. Они уже лежат в сохранённой переписке,
+       поэтому одного удаления из кода мало — убираем их и из истории. */
+    (function () {
+      var DROP = ["Я помощник внутри пульта", "Напоминание: ключи заканчиваются",
+                  "Подобрал стартовый сценарий под порог"];
+      var was = (CFG.chat || []).length;
+      CFG.chat = (CFG.chat || []).filter(function (x) {
+        var t = String((x && x.h) || "");
+        for (var i = 0; i < DROP.length; i++) if (t.indexOf(DROP[i]) >= 0) return false;
+        return true;
+      });
+      if (CFG.chat.length !== was) saveCfg();
+    })();
     /* приветствие в чат больше не пишем: окно открывается пустым,
        помощник отвечает только на вопрос или нажатую кнопку */
     if ((CFG.chat || []).length) redrawChat();
