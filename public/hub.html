@@ -1734,7 +1734,9 @@ function renderWho(){
   const sig=list.map(a=>keyOf(a)+(S.sel.has(keyOf(a))?"1":"0")+(busyOf(a)?"b":"f")+valOf(a).toFixed(0)).join("|");
   whoSummary();
   const note=$("whoNote");
-  if(note){
+  /* пока идёт общий сценарий, состав закрыт: подпись про него ставит hub-live.js,
+     и перебивать её здесь нельзя — иначе текст мигает, подменяя сам себя */
+  if(note&&!(window.LV_SHOW&&window.LV_SHOW.on)){
     const busy=list.length-free.length;
     note.textContent=busy
       ? busy+" кошельк(ов) уже работают в других сценариях — для нового сценария они недоступны, "+
