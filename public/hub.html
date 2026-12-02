@@ -1402,7 +1402,12 @@ function renderKpis(){
   let balS=bal, dayS=day, plS=pl, waiting=false;
   const LVS=window.LV_SHOW;
   if(LVS&&LVS.on&&isFinite(LVS.shown)){
-    const base=real-posted;            /* капитал без уже записанного итога дня */
+    /* Вычитаем записанный итог только тогда, когда он за ТОТ ЖЕ день, что идёт
+       на счётчике. После полуночи счётчик уже на новых сутках, а записанным
+       остаётся вчерашний итог — он давно в балансе, и вычитать его нельзя:
+       из-за этого капитал в шапке оказывался меньше реального. */
+    const sameDay=(dayShown()===LVS.date);
+    const base=real-(sameDay?posted:0);
     dayS=LVS.shown; plS=LVS.shown; balS=base+LVS.shown;
   }else if(fixed){
     /* итог дня уже записан в базе, но живой счётчик ещё не стартовал: если
@@ -1417,7 +1422,9 @@ function renderKpis(){
         (bw+nx)+" кошельков · BullWaves "+bw+" · FxPRO "+nx)+
     kpi("#2196B0",KPI_IC.day,"Доход за торговые сутки",sw(dayS),dayS>=0?"up":"down",
         waiting?"считаем ход дня…"
-          :((dayShown()===ruToday()?"за сегодня":"за "+dayShown())+" · обе площадки"))+
+          /* подпись должна совпадать с тем днём, который считает счётчик */
+          :(function(){const d=(LVS&&LVS.on&&LVS.date)?LVS.date:dayShown();
+            return (d===ruToday()?"за сегодня":"за "+d)+" · обе площадки";})())+
     kpi("#2BA87A",KPI_IC.chart,"Результат сессий",sw(plS),plS>=0?"up":"down",
         waiting?"считаем ход дня…"
           :(fixed?"итог за торговые сутки по обеим площадкам":"от старта текущих сценариев"))+
