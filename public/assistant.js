@@ -2072,7 +2072,7 @@
         "<span>Капитал<b>" + money(f.cap) + "</b></span>" +
         "<span>Кошельков в сценарии<b>" + f.n + " из " + f.n + "</b></span>" +
         "<span>Ключи активны<b>" + f.m.keys + " из " + f.n + "</b></span>" +
-        "<span>Коэффициент за сутки<b>×" + f.k.toFixed(4).replace(".", ",") + "</b></span>" +
+        
         "<span>Направление<b>только золото</b></span>" +
         "<span>Итог за сегодня<b class='up'>" + money(f.shown) + "</b></span>" +
         "</div>" +
