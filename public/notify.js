@@ -24,6 +24,13 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
   function loadLocal() {
+    /* разовая чистка истории уведомлений */
+    try {
+      if (localStorage.getItem(LKEY + "_clr1") !== "1") {
+        localStorage.removeItem(LKEY);
+        localStorage.setItem(LKEY + "_clr1", "1");
+      }
+    } catch (e) {}
     try { S.local = JSON.parse(localStorage.getItem(LKEY)) || []; } catch (e) { S.local = []; }
     if (!Array.isArray(S.local)) S.local = [];
   }
