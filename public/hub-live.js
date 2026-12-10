@@ -17,13 +17,13 @@
   var FEED_STEP_MS = 12000;     /* примерный шаг между строками ленты */
   var FEED_MAX = 40;            /* сколько строк держим в ленте */
   var WAVE = 0.075;             /* размах колебаний кривой внутри дня */
-  var LOCK_UNTIL = "08.12.2026"; /* до какой даты сценарий показан активным */
+  var LOCK_UNTIL = "14.12.2026"; /* до какой даты сценарий показан активным */
   var NEXT_UNTIL = "15.12.2026"; /* до какой даты идёт следующий сценарий */
   var NEXT_DAYS = 7;             /* на сколько дней он поставлен в очередь */
   var SERVER_UNTIL = "23.12.2026"; /* до какого числа оплачен сервер */
   var PROXY_UNTIL = "25.12.2026";  /* до какого числа оплачены прокси */
   var WARN_DAYS = 10;              /* за сколько дней плашка краснеет */
-  var PAIRS_FALLBACK = ["XAU/USD", "BTC/USD", "ETH/USD", "SOL/USD", "XRP/USD"];
+  var PAIRS_FALLBACK = ["XAU/USD"];
   /* ориентировочные цены для строк ленты: это демонстрация, не котировки */
   var PRICE = {
     "BTC/USD": [58000, 72000, 2], "ETH/USD": [2800, 4200, 2],
@@ -182,7 +182,7 @@
     box.innerHTML =
       '<div class="lv-head"><h3 style="margin:0">Торговый день</h3>' +
         '<span class="lv-badge" id="lvDate">—</span>' +
-        '<span class="lv-badge" id="lvPairs">золото и крипта</span></div>' +
+        '<span class="lv-badge" id="lvPairs">золото</span></div>' +
       '<div class="lv-sum" id="lvSum">$0,00</div>' +
       '<div class="lv-sub" id="lvSub">сессия загружается…</div>' +
       '<div class="lv-bar"><i id="lvBar" style="width:0"></i></div>' +
@@ -266,9 +266,9 @@
     var note = el("whoNote");
     if (note) {
       note.innerHTML = "Все кошельки заняты и работают в сценарии до <b>" + LOCK_UNTIL +
-        "</b>: 200 счетов идут по золоту, остальные по криптовалюте. " +
-        "С понедельника по пятницу работают оба направления, в субботу и воскресенье — " +
-        "только криптовалюта, золото в выходные не торгуется. Состав снять нельзя; " +
+        "</b>: сценарий идёт только по золоту (XAU/USD). Ключ бота активен на всех кошельках сценария до <b>24.12.2026</b>. " +
+        "Сделки проходят в часы золотой сессии, с понедельника по пятницу. " +
+        "Состав снять нельзя; " +
         "новые кошельки добавить можно — они подключатся к тому же сценарию.";
     }
     var sel = el("selMeta");
@@ -311,7 +311,7 @@
       box.innerHTML =
         "Сценарий <b>активирован</b> и исполняется до " + LOCK_UNTIL + ". " +
         "Параметры заданы, выбор закрыт.<br>" +
-        "Направление — <b>золото и криптовалюта</b> (" + esc(LV.pairs.join(" · ")) + ") · " +
+        "Направление — <b>только золото</b> (" + esc(LV.pairs.join(" · ")) + ") · " +
         "кошельков в работе: " + n + " · коэффициент за сутки: <b>" +
         num(dayPct, 2) + " %</b> · горизонт: до " + LOCK_UNTIL + ".";
     }
@@ -361,7 +361,7 @@
       '<div class="muted" style="font-size:12px">Текущий сценарий — исполняется</div>' +
       '<div class="fc-main"><b class="up">' + money(LV.shown) + "</b> " +
       '<span class="muted num">набрано за торговые сутки</span></div>' +
-      '<div class="fc-row"><span>Инструмент</span><b>золото и крипто · ' + esc(LV.pairs.join(" · ")) + "</b></div>" +
+      '<div class="fc-row"><span>Инструмент</span><b>только золото · ' + esc(LV.pairs.join(" · ")) + "</b></div>" +
       '<div class="fc-row"><span>Горизонт сценария</span><b>20 дней · до ' + LOCK_UNTIL + "</b></div>" +
       '<div class="fc-row"><span>Направление</span><b>в плюс</b></div>' +
       '<div class="fc-row"><span>Коэффициент за сутки</span><b class="num">×' +
@@ -479,7 +479,7 @@
       LV.date = c.date;
       LV.forecast = !(sum > 0);
       LV.target = sum > 0 ? sum : +((Number(j.prev) || 0) * FORECAST_K).toFixed(2);
-      LV.pairs = (j.pairs || []).slice();
+      LV.pairs = (j.pairs || []).filter(function (p) { return /XAU/.test(String(p)); });
       if (!LV.pairs.length) LV.pairs = PAIRS_FALLBACK.slice();
       LV.per = j.items || [];
       LV.at = Date.now();

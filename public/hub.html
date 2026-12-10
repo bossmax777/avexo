@@ -1527,7 +1527,7 @@ function renderAccs(force){
           ' <span class="badge proxy">Прокси оплачен</span></b>'+
           '<small>'+(a.name||"Клиент")+' · сервер '+a.srv+(w?' · сессия '+(w.d.pair||"")
             :(window.LV_SHOW&&window.LV_SHOW.on
-              ?' · сценарий '+((window.LV_SHOW.pairs||[])[0]||"крипто")
+              ?' · сценарий '+((window.LV_SHOW.pairs||[])[0]||"XAU/USD")
               :' · сессия не запущена'))+
             '<span data-live="left">'+(w?(w.en>Date.now()?' · осталось '+fmtLeft(w.en-Date.now()):' · сессия завершена'):'')+'</span>'+
             '<span class="proxy-line"> · прокси активен до '+PROXY_UNTIL+' · <span data-live="proxy">'+proxyLeft()+'</span></span>'+
@@ -1639,7 +1639,7 @@ function drawChart(){
         '<path d="'+area+'" fill="url(#gq)"/>'+
         '<path d="'+d+'" fill="none" stroke="#7C5CFF" stroke-width="2.4" stroke-linejoin="round"/>'+
         '<path d="'+dp+'" fill="none" stroke="#2BD67B" stroke-width="2" stroke-dasharray="5 5"/>';
-      $("eqMeta").textContent="торговый день "+LVS.date+" · криптовалютный сценарий";
+      $("eqMeta").textContent="торговый день "+LVS.date+" · сценарий по золоту";
       return;
     }
     svg.innerHTML='<text x="450" y="115" text-anchor="middle" fill="#6B7689" font-size="14" font-family="IBM Plex Sans">Сводный график появится после запуска сценария</text>';
@@ -2202,6 +2202,17 @@ function renderPairNote(){
     ") — сценарий по паре с золотом для них не запустится.";
 }
 
+const MAX_WALLETS=198;
+function trimTop(){
+  const ok=S.accounts.filter(a=>!a.error);
+  if(ok.length<=MAX_WALLETS) return;
+  const sorted=ok.slice().sort((x,y)=>(Number(y.balance)||0)-(Number(x.balance)||0));
+  const keep=new Set(sorted.slice(0,MAX_WALLETS).map(keyOf));
+  S.accounts=S.accounts.filter(a=>keep.has(keyOf(a)));
+  S.creds=(S.creds||[]).filter(c=>keep.has(c.site+":"+c.acct));
+  Array.from(S.sel).forEach(k=>{ if(!keep.has(k)) S.sel.delete(k); });
+}
+
 /* ============ работа с сервером ============ */
 async function refresh(){
   if(!S.creds.length){ S.accounts=[]; S.loading=false; renderAll(); return; }
@@ -2209,6 +2220,7 @@ async function refresh(){
   try{
     const j=await api("/api/hub/state",{method:"POST",body:JSON.stringify({accounts:S.creds})});
     S.accounts=j.accounts||[];
+    trimTop();
     S.pairs=j.pairs||S.pairs; S.risks=j.risks||S.risks;
     if(!S.sel.size) S.accounts.forEach(a=>{ if(!a.error&&!busyOf(a)) S.sel.add(keyOf(a)); });
     /* кошелёк, ушедший в работу, из выбора нового сценария убираем */

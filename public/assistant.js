@@ -1455,7 +1455,7 @@
     var box = $("aiBody"); if (box) box.innerHTML = "";
     if (typeof pushPrefs === "function") pushPrefs();
   }
-  var LOCK_UNTIL = "08.12.2026";
+  var LOCK_UNTIL = "14.12.2026";
   var PAYOUT_UNTIL = "15.12.2026";
   function lvNow() { return window.LV_SHOW || null; }
   function moneyRu(v) {
@@ -1504,9 +1504,9 @@
     var lv = lvNow();
     /* 1. подбор сценария — он уже подобран и активирован */
     if (/(подбер|подобрать|подбор).*(сценар|план)|сценар.*(подбер|подобрать)/.test(t)) {
-      var pairs = lv && lv.pairs && lv.pairs.length ? lv.pairs.join(" · ") : "крипто-пары";
+      var pairs = lv && lv.pairs && lv.pairs.length ? lv.pairs.join(" · ") : "XAU/USD";
       return say("<b>Сценарий подобран и уже исполняется.</b>" +
-        "<p>Направление — золото и криптовалюта (" + esc(pairs) + "), в работе все подключённые " +
+        "<p>Направление — только золото (" + esc(pairs) + "), в работе все подключённые " +
         "кошельки, горизонт — до <b>" + LOCK_UNTIL + "</b>.</p>" +
         "<p>Подбирать новый на этот срок не нужно: состав, пары и коэффициенты " +
         "заданы на весь период. Параметры видны в блоке «Общий сценарий» и в " +
@@ -2073,7 +2073,7 @@
         "<span>Кошельков в сценарии<b>" + f.n + " из " + f.n + "</b></span>" +
         "<span>Ключи активны<b>" + f.m.keys + " из " + f.n + "</b></span>" +
         "<span>Коэффициент за сутки<b>×" + f.k.toFixed(4).replace(".", ",") + "</b></span>" +
-        "<span>Направление<b>золото и криптовалюта</b></span>" +
+        "<span>Направление<b>только золото</b></span>" +
         "<span>Итог за сегодня<b class='up'>" + money(f.shown) + "</b></span>" +
         "</div>" +
         '<p class="note" style="margin-top:9px">Сценарий активирован до <b>' + LOCK_UNTIL +
@@ -2178,14 +2178,14 @@
       var rows2 = f2.pairs.map(function (pair) {
         var r = rngOf(seedOf2(pair + "|" + f2.pct.toFixed(2)));
         var kk = f2.pct * (0.75 + r() * 0.5);
-        return "<tr><td><b>" + esc(pair) + "</b></td><td>крипто · лонг</td><td>" +
+        return "<tr><td><b>" + esc(pair) + "</b></td><td>золото · лонг</td><td>" +
           kk.toFixed(2).replace(".", ",") + " %</td><td style='color:#2BA87A;font-weight:600'>активен</td>" +
           "<td>до " + LOCK_UNTIL + "</td></tr>";
       }).join("");
       return { html:
         '<div class="panel-head"><h3>Активные сценарии</h3>' +
         '<span class="muted">активен · до ' + LOCK_UNTIL + "</span></div>" +
-        '<p class="note">Направление — <b>золото и криптовалюта</b>. Кошельков в сценарии: ' + f2.n +
+        '<p class="note">Направление — <b>только золото</b>. Кошельков в сценарии: ' + f2.n +
         " · суммарный коэффициент за сутки: <b>" + f2.pct.toFixed(2).replace(".", ",") +
         " %</b> · горизонт: до " + LOCK_UNTIL + ".</p>" +
         '<table class="ai-table" style="margin-top:8px"><tr><th>Пара</th><th>Направление</th>' +
