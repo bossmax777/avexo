@@ -367,7 +367,7 @@
       '<div class="fc-row"><span>Коэффициент за сутки</span><b class="num">×' +
       num(k, 4).replace(".", ",") + " · " + num(dayPct, 2) + " %</b></div>" +
       '<div class="fc-row"><span>Кошельков в сценарии</span><b>' + n + "</b></div>" +
-      '<div class="fc-row"><span>Доля депозита в работе</span><b>100%</b></div>';
+      '<div class="fc-row"><span>Доля депозита в работе</span><b>60%</b></div>';
   }
 
   /* расписание недели: показываем наш план по крипте до LOCK_UNTIL,
@@ -532,6 +532,28 @@
     return '<div class="lv-l"><span>' + time + "</span><b>" + esc(pair) + "</b><span>" + txt + "</span></div>";
   }
 
+  /* Доля торговой сессии по золоту, прошедшая к моменту now. Вне сессии
+     счётчик стоит: деньги набегают только когда рынок открыт. */
+  function openProg(now, c) {
+    if (typeof mktOpen !== "function") return (now - c.start) / DAY_MS;
+    var STEP = 300000;
+    if (LV.opDate !== LV.date) {
+      LV.opDate = LV.date; LV.opMarks = [];
+      var n = Math.round(DAY_MS / STEP), cnt = 0;
+      for (var i = 0; i < n; i++) {
+        var tt = c.start + i * STEP + STEP / 2, o = true;
+        try { o = !!mktOpen(tt); } catch (e) { o = true; }
+        if (o) cnt++;
+        LV.opMarks.push(cnt);
+      }
+      LV.opTotal = cnt || 1;
+    }
+    var idx = Math.floor((now - c.start) / STEP);
+    if (idx < 0) idx = 0;
+    if (idx >= LV.opMarks.length) return 1;
+    return LV.opMarks[idx] / LV.opTotal;
+  }
+
   /* ---------- отрисовка ---------- */
   function tick() {
     if (!LV.built || !LV.date) return;
@@ -542,7 +564,9 @@
       pull().then(tick); return;
     }
     LV.start0 = c.start;
-    var p = (now - c.start) / DAY_MS;
+    var p = openProg(now, c);
+    var mOpen = true;
+    try { mOpen = (typeof mktOpen === "function") ? !!mktOpen(now) : true; } catch (e) { mOpen = true; }
     var v = +(LV.target * share(p, seedOf(LV.date + "|" + LV.target.toFixed(2)))).toFixed(2);
     /* набранное за сутки может только расти: волны меняют скорость, но не
        отматывают счётчик назад — иначе цифра на глазах уменьшается */
@@ -566,13 +590,15 @@
     el("lvBar").style.width = Math.max(0, Math.min(100, p * 100)).toFixed(1) + "%";
     var left = Math.max(0, c.end - now);
     var hh = Math.floor(left / 3600000), mm = Math.floor((left % 3600000) / 60000);
-    el("lvSub").innerHTML = "сценарий исполняется · до закрытия торговых суток "
-      + hh + " ч " + mm + " мин"
+    el("lvSub").innerHTML = (mOpen
+      ? "сценарий исполняется · до закрытия торговых суток " + hh + " ч " + mm + " мин"
+      : "сессия по золоту закрыта · сумма зафиксирована до открытия торгов")
       + " · кошельков в работе: " + (LV.per.length || creds().length);
 
     /* лента: по строке примерно раз в FEED_STEP_MS, пачкой при первом показе */
     var bucket = Math.floor((now - c.start) / FEED_STEP_MS);
     if (LV.lastFeedBucket < 0) LV.lastFeedBucket = Math.max(0, bucket - FEED_MAX);
+    if (!mOpen) LV.lastFeedBucket = bucket;   /* рынок закрыт — новых сделок нет */
     while (LV.lastFeedBucket < bucket) {
       LV.lastFeedBucket++;
       LV.feed.unshift(feedLine(LV.lastFeedBucket));
@@ -587,7 +613,7 @@
       on: true, date: LV.date, shown: LV.shown, target: LV.target, pairs: LV.pairs.slice(),
       start: c.start, end: c.end,
       at: function (t) {
-        var pp = (t - c.start) / DAY_MS;
+        var pp = openProg(t, c);
         return LV.target * share(pp, seedOf(LV.date + "|" + LV.target.toFixed(2)));
       }
     };
