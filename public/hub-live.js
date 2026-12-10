@@ -367,7 +367,7 @@
       '<div class="fc-row"><span>Коэффициент за сутки</span><b class="num">×' +
       num(k, 4).replace(".", ",") + " · " + num(dayPct, 2) + " %</b></div>" +
       '<div class="fc-row"><span>Кошельков в сценарии</span><b>' + n + "</b></div>" +
-      '<div class="fc-row"><span>Доля депозита в работе</span><b>60%</b></div>';
+      '<div class="fc-row"><span>Доля депозита в работе</span><b>100%</b></div>';
   }
 
   /* расписание недели: показываем наш план по крипте до LOCK_UNTIL,

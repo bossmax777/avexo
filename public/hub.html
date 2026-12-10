@@ -497,8 +497,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="seg wrap" id="fCoef"></div>
           <div class="note" id="riskNote" style="margin-top:7px"></div></div>
 
-        <div class="field"><label>Доля депозита в работе — <b class="num" id="shareVal">60%</b></label>
-          <input id="fShare" type="range" min="10" max="100" step="5" value="60"></div>
+        <div class="field"><label>Доля депозита в работе — <b class="num" id="shareVal">100%</b></label>
+          <input id="fShare" type="range" min="10" max="100" step="5" value="100"></div>
 
         <div class="fc" id="fcBox">
           <div class="muted" style="font-size:12px">Расчёт по выбранным кошелькам</div>
@@ -1190,7 +1190,7 @@ function logOf(a,limit){
 
 /* ============ состояние ============ */
 const S={creds:[],accounts:[],pairs:{},risks:{},sel:new Set(),open:new Set(),loading:false,
-  params:{pair:"XAU/USD",hours:24,k:1.3,share:0.6,dir:"up"},per:{}};
+  params:{pair:"XAU/USD",hours:24,k:1.3,share:1,dir:"up"},per:{}};
 const keyOf=a=>a.site+":"+a.acct;
 function loadCreds(){
   try{const r=JSON.parse(localStorage.getItem(LS)||"[]");if(Array.isArray(r))S.creds=r;}catch(e){}
