@@ -1642,6 +1642,7 @@
     if ($("aiDock")) return;
     var d = document.createElement("aside");
     d.id = "aiDock";
+    d.className = "min";   /* при загрузке чат свёрнут: разворачивает сам пользователь */
     d.innerHTML =
       '<div id="aiHead"><span id="aiDot"></span><span style="flex:1"><b>Помощник пульта</b>' +
       "<small>подскажет и сделает в рамках вашего доступа</small></span>" +
