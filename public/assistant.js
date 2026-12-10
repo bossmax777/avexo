@@ -3187,7 +3187,7 @@
      на сколько дней ключ надо продлить, чтобы срок лёг ровно на эту дату.
      Четвёртая группа — кошельки без ключа: им считаем ближайшую дату активации. */
   /* даты оплаты: 30-е идёт первым — оно ближайшее, дальше 10-е и 20-е */
-  var PAY_DAYS = [30, 10];
+  var PAY_DAYS = [24];
   var MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля",
                 "августа", "сентября", "октября", "ноября", "декабря"];
   function payDate(y, m, d) {
@@ -3374,7 +3374,7 @@
                   list: rows.filter(function (r) { return r.day === 0; }) });
     var html = '<div class="panel-head"><h3>Тепловая карта активации ключей</h3>' +
       '<span class="muted">ключей активно ' + live + " из " + rows.length +
-      " · платежи 30 и 10 числа</span></div>" +
+      " · платёж до 24 декабря</span></div>" +
       '<details class="fold"><summary>Показать карту по кошелькам</summary><div class="keyg">';
     groups.forEach(function (g) {
       g.list.sort(function (x, y) { return (x.add === null ? 999 : x.add) - (y.add === null ? 999 : y.add); });

@@ -839,7 +839,7 @@ const DOWS=["воскресенье","понедельник","вторник","
 function renderMktBar(){
   const bar=$("mktBar"); if(!bar) return;
   const hm=t=>new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-  const cards=MKT_KINDS.map(m=>{
+  const cards=MKT_KINDS.filter(m=>m.k==="gold").map(m=>{
     const st=mktAt(m.k);
     let line;
     if(st.always) line="Торги идут · круглосуточно";
@@ -2536,6 +2536,5 @@ roomNote();
 setInterval(()=>{ if(!document.hidden) pullRoom(); },25000);
 </script>
 <!-- лента торгового дня: только показ, в базу ничего не пишет -->
-<script src="hub-live.js"></script>
 </body>
 </html>
