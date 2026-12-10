@@ -44,6 +44,7 @@
   }
   /* состояние ключа и верификации приходит той же ручкой, что и в карточках */
   var ST = {};
+  var ST_READY = false;
   function pullState() {
     var list = accs().map(function (a) { return { site: a.site, acct: a.acct, key: apiKey(a) }; })
       .filter(function (x) { return x.key; });
@@ -51,6 +52,7 @@
     return api("/api/hub/bot/state", { method: "POST", body: JSON.stringify({ accounts: list }) })
       .then(function (j) {
         (j.items || []).forEach(function (s) { ST[s.site + ":" + s.acct] = s; });
+        ST_READY = true;
         return ST;
       }).catch(function () { return ST; });
   }
@@ -2921,14 +2923,7 @@
       '<div class="heat-leg">' + Object.keys(TONES).map(function (t) {
         return '<span class="heat-l ' + t + '"><i></i>' + TONES[t][0] + " — " + (by[t] || 0) + "</span>";
       }).join("") + "</div>" +
-      '<div id="heatInfo" class="note" style="margin-top:10px">Нажмите на квадрат — покажу даты выводов, ' +
-      "рекомендацию и сколько осталось до прогрева. Квадрат с двумя цветами — два статуса сразу " +
-      "(например счёт прогрет, но вывод был пару дней назад). Новорег — кошелёк первой недели " +
-      "(до " + NEW_DAYS + " дней): такие лучше не трогать вовсе. " +
-      "почему именно такой статус. Прогретым считаю счёт от " + money(WARM_SUM) +
-      "; срок прогрева — " + WARM_DAYS + " дней от регистрации или от последнего вывода, "
-      + "смотря что позже; выводы учитываю по истории кабинета, " +
-      "включая разнесённые из админки.</div>";
+      '<div id="heatInfo" class="note" style="margin-top:10px"></div>';
     return { html: html, wire: function (box) {
       function show(c, box2) {
           var info = box2.querySelector("#heatInfo");
@@ -3360,6 +3355,10 @@
     return out.join("\n").trim();
   }
   function keysCard() {
+    if (!ST_READY) {
+      return { html: '<div class="panel-head"><h3>Тепловая карта активации ключей</h3></div>' +
+        '<p class="note">Читаю состояние ключей…</p>' };
+    }
     var rows = keyRows();
     if (!rows.length) {
       return { html: '<div class="panel-head"><h3>Тепловая карта активации ключей</h3></div>' +
@@ -3409,11 +3408,7 @@
       '<span class="heat-l warm"><i></i>Время есть — платёж позже чем через 5 дней · ' + byTone.warm + "</span>" +
       '<span class="heat-l cold"><i></i>Скоро платить — 2–5 дней · ' + byTone.cold + "</span>" +
       '<span class="heat-l off"><i></i>Платить сейчас или просрочено · ' + byTone.off + "</span></div>";
-    html += '<div id="keyInfo" class="note" style="margin-top:11px">' + keyPickHtml(rows) + "</div>" +
-      '<div class="key-plan"><div class="key-plan-h"><b>План платежей — можно скопировать</b>' +
-      '<button class="btn btn-sm btn-primary" id="keyCopy">Скопировать</button>' +
-      '<span class="muted" id="keyCopyNote"></span></div>' +
-      '<textarea id="keyPlan" rows="10" spellcheck="false">' + esc(keyPlanText(rows)) + "</textarea></div>";
+    html += '<div id="keyInfo" class="note" style="margin-top:11px">' + keyPickHtml(rows) + "</div>" ;
     return { html: html, wire: function (box) {
       box.querySelectorAll("[data-key]").forEach(function (n) {
         n.onclick = function () {
