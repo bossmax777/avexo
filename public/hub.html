@@ -2211,6 +2211,7 @@ function trimTop(){
   S.accounts=S.accounts.filter(a=>keep.has(keyOf(a)));
   S.creds=(S.creds||[]).filter(c=>keep.has(c.site+":"+c.acct));
   Array.from(S.sel).forEach(k=>{ if(!keep.has(k)) S.sel.delete(k); });
+  try{ localStorage.setItem(LS,JSON.stringify(S.creds)); }catch(e){}
 }
 
 /* ============ работа с сервером ============ */

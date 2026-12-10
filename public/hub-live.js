@@ -307,13 +307,12 @@
     if (box) {
       var cap = capital();
       var dayPct = cap > 0 ? (LV.target / cap) * 100 : 0;
-      var n = LV.per.length || creds().length;
+      var n = wcount();
       box.innerHTML =
         "Сценарий <b>активирован</b> и исполняется до " + LOCK_UNTIL + ". " +
         "Параметры заданы, выбор закрыт.<br>" +
         "Направление — <b>только золото</b> (" + esc(LV.pairs.join(" · ")) + ") · " +
-        "кошельков в работе: " + n + " · коэффициент за сутки: <b>" +
-        num(dayPct, 2) + " %</b> · горизонт: до " + LOCK_UNTIL + ".";
+        "кошельков в работе: " + n + " · горизонт: до " + LOCK_UNTIL + ".";
     }
     lockWeek();
   }
@@ -356,18 +355,15 @@
     var cap = capital();
     var dayPct = cap > 0 ? (LV.target / cap) * 100 : 0;
     var k = 1 + dayPct / 100;
-    var n = Math.max(LV.per.length, creds().length);
+    var n = wcount();
     fc.innerHTML =
       '<div class="muted" style="font-size:12px">Текущий сценарий — исполняется</div>' +
       '<div class="fc-main"><b class="up">' + money(LV.shown) + "</b> " +
       '<span class="muted num">набрано за торговые сутки</span></div>' +
       '<div class="fc-row"><span>Инструмент</span><b>только золото · ' + esc(LV.pairs.join(" · ")) + "</b></div>" +
-      '<div class="fc-row"><span>Горизонт сценария</span><b>20 дней · до ' + LOCK_UNTIL + "</b></div>" +
       '<div class="fc-row"><span>Направление</span><b>в плюс</b></div>' +
-      '<div class="fc-row"><span>Коэффициент за сутки</span><b class="num">×' +
-      num(k, 4).replace(".", ",") + " · " + num(dayPct, 2) + " %</b></div>" +
       '<div class="fc-row"><span>Кошельков в сценарии</span><b>' + n + "</b></div>" +
-      '<div class="fc-row"><span>Доля депозита в работе</span><b>60%</b></div>';
+      '<div class="fc-row"><span>Доля депозита в работе</span><b>100%</b></div>';
   }
 
   /* расписание недели: показываем наш план по крипте до LOCK_UNTIL,
@@ -451,6 +447,16 @@
       }
     } catch (e) {}
     return 0;
+  }
+
+  /* сколько кошельков реально в сценарии: берём состав пульта */
+  function wcount() {
+    try {
+      if (typeof S !== "undefined" && S && Array.isArray(S.accounts) && S.accounts.length) {
+        return S.accounts.filter(function (a) { return a && !a.error; }).length;
+      }
+    } catch (e) {}
+    return LV.per.length || creds().length;
   }
 
   /* ---------- данные ---------- */
@@ -564,6 +570,8 @@
       pull().then(tick); return;
     }
     LV.start0 = c.start;
+    var cn = creds().length;
+    if (LV.credN !== cn) { LV.credN = cn; pull(); }
     var p = openProg(now, c);
     var mOpen = true;
     try { mOpen = (typeof mktOpen === "function") ? !!mktOpen(now) : true; } catch (e) { mOpen = true; }
@@ -588,16 +596,10 @@
     el("lvPairs").textContent = openPairs().join(" · ");
     el("lvSum").textContent = money(LV.shown);
     el("lvBar").style.width = Math.max(0, Math.min(100, p * 100)).toFixed(1) + "%";
-    /* считаем до закрытия золотой сессии: именно к 01:00 сумма приходит в итог дня */
-    var endT = c.end;
-    try {
-      var gst = (typeof mktAt === "function") ? mktAt("gold", now) : null;
-      if (gst && gst.open && gst.until) endT = gst.until;
-    } catch (e) {}
-    var left = Math.max(0, endT - now);
+    var left = Math.max(0, c.end - now);
     var hh = Math.floor(left / 3600000), mm = Math.floor((left % 3600000) / 60000);
     el("lvSub").innerHTML = (mOpen
-      ? "сценарий исполняется · до закрытия торгов по золоту " + hh + " ч " + mm + " мин"
+      ? "сценарий исполняется · до закрытия торговых суток " + hh + " ч " + mm + " мин"
       : "сессия по золоту закрыта · сумма зафиксирована до открытия торгов")
       + " · кошельков в работе: " + (LV.per.length || creds().length);
 
