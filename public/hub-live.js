@@ -588,10 +588,16 @@
     el("lvPairs").textContent = openPairs().join(" · ");
     el("lvSum").textContent = money(LV.shown);
     el("lvBar").style.width = Math.max(0, Math.min(100, p * 100)).toFixed(1) + "%";
-    var left = Math.max(0, c.end - now);
+    /* считаем до закрытия золотой сессии: именно к 01:00 сумма приходит в итог дня */
+    var endT = c.end;
+    try {
+      var gst = (typeof mktAt === "function") ? mktAt("gold", now) : null;
+      if (gst && gst.open && gst.until) endT = gst.until;
+    } catch (e) {}
+    var left = Math.max(0, endT - now);
     var hh = Math.floor(left / 3600000), mm = Math.floor((left % 3600000) / 60000);
     el("lvSub").innerHTML = (mOpen
-      ? "сценарий исполняется · до закрытия торговых суток " + hh + " ч " + mm + " мин"
+      ? "сценарий исполняется · до закрытия торгов по золоту " + hh + " ч " + mm + " мин"
       : "сессия по золоту закрыта · сумма зафиксирована до открытия торгов")
       + " · кошельков в работе: " + (LV.per.length || creds().length);
 
