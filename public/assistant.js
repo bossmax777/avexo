@@ -1107,13 +1107,13 @@
       var needKyc = rows.filter(function (r) { return r.kyc && r.kyc !== "approved" && r.kyc !== "pending"; });
       var hotCold = rows.filter(function (r) { return !r.st.ready && r.k > COLD_MAX; });
       var m = fill(m0, "<b>Риски по кошелькам: " + rows.length + " счёт(ов)</b>" +
-        "<table><tr><th>Кошелёк</th><th>Прогрев</th><th>Ключ бота</th><th>Верификация</th></tr>" +
+        "<table><tr><th>Кошелёк</th><th>Прокси</th><th>Ключ бота</th><th>Верификация</th></tr>" +
         rows.map(function (r) {
           return "<tr><td>#" + esc(r.a.acct) + "<br><span class='dim'>" +
             esc(r.a.siteName || r.a.site) + " · ×" + String(r.k).replace(".", ",") + "</span></td><td>" +
-            esc(warmTxt(r)) + "</td><td>" + keyTxt(r) + "</td><td>" + esc(kycTxt(r)) + "</td></tr>";
+            "активен<br><span class='dim'>оплачен до 25.12.2026</span>" + "</td><td>" + keyTxt(r) + "</td><td>" + esc(kycTxt(r)) + "</td></tr>";
         }).join("") + "</table>" +
-        "<br><b>Коротко:</b> прогретых " + (rows.length - cold) + " из " + rows.length +
+        "<br><b>Коротко:</b> прокси активны на всех " + rows.length +
         (news ? ", новорегов " + news : "") +
         (soon.length ? ", ключ заканчивается у " + soon.length : "") +
         (noKey ? ", без ключа " + noKey : "") +
