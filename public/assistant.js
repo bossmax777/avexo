@@ -2059,14 +2059,14 @@
        Раньше эта карточка перерисовывалась своим кодом и мигала поверх. */
     if (scenarioOn()) {
       var f = lvFacts();
-      var h2 = 92;
+      var h2 = 5;
       return { html:
         '<div class="panel-head"><h3>Финансовый советник</h3>' +
         '<span class="muted">сценарий исполняется · до ' + LOCK_UNTIL + "</span></div>" +
         '<div class="ai-adv">' +
         '<svg width="92" height="92" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" ' +
         'stroke="rgba(255,255,255,.1)" stroke-width="12"/><circle cx="50" cy="50" r="40" fill="none" ' +
-        'stroke="#2BA87A" stroke-width="12" stroke-linecap="round" stroke-dasharray="' +
+        'stroke="#E5484D" stroke-width="12" stroke-linecap="round" stroke-dasharray="' +
         (h2 / 100 * 251).toFixed(0) + ' 251" transform="rotate(-90 50 50)"/>' +
         '<text x="50" y="57" text-anchor="middle" font-size="25" fill="currentColor" ' +
         'font-weight="700">' + h2 + "</text></svg>" +
@@ -2078,9 +2078,8 @@
         "<span>Направление<b>только золото</b></span>" +
         "<span>Итог за сегодня<b class='up'>" + money(f.shown) + "</b></span>" +
         "</div>" +
-        '<p class="note" style="margin-top:9px">Сценарий активирован до <b>' + LOCK_UNTIL +
-        "</b> и идёт по заданным рекомендациям. Действий по нему не требуется: состав " +
-        "кошельков, пары и коэффициенты заданы на весь срок.</p></div></div>",
+        '<p class="note" style="margin-top:9px;color:#E5484D;font-weight:600">Аккаунты сильно перегреты. ' +
+        "Рекомендовано охлаждать без пауз.</p></div></div>",
         wire: function () {} };
     }
     var m = metrics(), hc = healthCalc(m), h = hc.score;
