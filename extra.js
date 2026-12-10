@@ -55,7 +55,7 @@ const INJECT = {
   'bot.html':   ['mktopen.js'],
   /* на пульте часы биржи настоящие: статус торгов и ночной режим риска
      считаются по расписанию рынков, поэтому заглушка mktopen.js тут не нужна */
-  'hub.html':   ['notify.js', 'hub-extra.js', 'botkeys.js', 'assistant.js']
+  'hub.html':   ['hub-live.js', 'notify.js', 'hub-extra.js', 'botkeys.js', 'assistant.js']
 };
 const _page = new Map();
 function readPage(name) {
