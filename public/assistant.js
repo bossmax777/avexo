@@ -1458,7 +1458,7 @@
     if (typeof pushPrefs === "function") pushPrefs();
   }
   var LOCK_UNTIL = "14.12.2026";
-  var PAYOUT_UNTIL = "15.12.2026";
+  var PAYOUT_UNTIL = "15.02.2027";
   function lvNow() { return window.LV_SHOW || null; }
   function moneyRu(v) {
     var neg = Number(v) < 0;
@@ -3464,7 +3464,7 @@
   }
   /* по всем кошелькам вывод закрыт до этой даты — в истории выводов
      вместо статуса счёта показываем именно запрет */
-  var OUT_BAN_UNTIL = "15.12.2026";
+  var OUT_BAN_UNTIL = "15.02.2027";
 
   function outsCard() {
     var rows = outRows();
