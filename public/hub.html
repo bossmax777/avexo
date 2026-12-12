@@ -639,7 +639,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <input id="csName" placeholder="необязательно"></div>
           <div class="err" id="csOutErr"></div>
           <div id="csOutDone"></div>
-          <button class="btn btn-primary btn-full" id="csOutGo">Создать заявку на вывод</button>
+          <button class="btn btn-full" id="csOutGo" disabled style="opacity:.55;cursor:not-allowed">Недоступно до 15 февраля 2027 года</button>
         </div>
 
         <div class="cs-req">
@@ -2010,7 +2010,7 @@ function cashBuild(){
   $("csInGo").onclick=csDeposit;
   $("csOutAmt").oninput=()=>{ $("csOutErr").textContent=""; csOutCalc(); };
   $("csReq").oninput=()=>{ $("csOutErr").textContent=""; };
-  $("csOutGo").onclick=csWithdraw;
+  /* вывод закрыт до 15.02.2027: кнопка неактивна */
   $("csClose").onclick=csClose;
   $("csModal").onclick=e=>{ if(e.target===$("csModal")) csClose(); };
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") csClose(); });
