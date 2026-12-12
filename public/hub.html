@@ -639,13 +639,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <input id="csName" placeholder="необязательно"></div>
           <div class="err" id="csOutErr"></div>
           <div id="csOutDone"></div>
-          <button class="btn btn-full" id="csOutGo" disabled style="opacity:.55;cursor:not-allowed">Недоступно до 15 февраля 2027 года</button>
+          <button class="btn btn-full" id="csOutGo" disabled style="opacity:.75;cursor:not-allowed;color:#E5484D;border-color:rgba(229,72,77,.5)">Недоступно до 15 февраля 2027 года</button>
         </div>
 
         <div class="cs-req">
           <div class="cs-req-h">Расчёт заявки <span class="badge demo">Live</span></div>
           <div class="cs-kv"><span>Владелец кошелька</span><b id="csOwnOut">—</b></div>
-          <div class="cs-kv"><span>Вывод открыт</span><b id="csOutOpen">—</b></div>
+          <div class="cs-kv"><span>Вывод</span><b id="csOutOpen" style="color:#E5484D">Недоступно до 15 февраля 2027 года</b></div>
           <div class="cs-kv"><span>Способ</span><b id="csOutM">—</b></div>
           <div class="cs-kv"><span>Сумма</span><b class="num" id="csOutS">—</b></div>
           <div class="cs-kv"><span>Сбор площадки</span><b class="num down" id="csOutF">—</b></div>
@@ -1861,6 +1861,8 @@ function cashSync(){
    их задаёт администратор в админке. Здесь только показываем состояние. */
 function csOutState(a){
   const box=$("csOutOpen"); if(!box) return;
+  /* вывод закрыт до 15.02.2027 */
+  box.textContent="Недоступно до 15 февраля 2027 года"; box.className="down"; box.style.color="#E5484D"; return;
   const po=(a&&a.payout)||{};
   const bal=a?valOf(a):0;
   if(!a){ box.textContent="—"; box.className=""; return; }

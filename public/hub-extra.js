@@ -129,8 +129,8 @@
         '<p class="note">Сервер сохраняет только последние четыре знака реквизитов — полный номер ' +
         "не хранится и не показывается.</p>" +
         '<div class="err" id="ofErr"></div>' +
-        '<button class="btn btn-primary btn-full" id="ofGo" style="margin-top:10px">' +
-        "Создать заявку на вывод</button></div>";
+        '<button class="btn btn-full" id="ofGo" disabled style="margin-top:10px;opacity:.75;cursor:not-allowed;color:#E5484D;border-color:rgba(229,72,77,.5)">' +
+        "Недоступно до 15 февраля 2027 года</button></div>";
       document.body.appendChild(el);
       var close = function () { el.remove(); };
       el.querySelector(".ovl-x").onclick = close;
