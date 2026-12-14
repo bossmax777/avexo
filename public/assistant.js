@@ -1457,7 +1457,7 @@
     var box = $("aiBody"); if (box) box.innerHTML = "";
     if (typeof pushPrefs === "function") pushPrefs();
   }
-  var LOCK_UNTIL = "14.12.2026";
+  var LOCK_UNTIL = "24.12.2026";
   var PAYOUT_UNTIL = "15.02.2027";
   function lvNow() { return window.LV_SHOW || null; }
   function moneyRu(v) {
