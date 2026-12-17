@@ -884,9 +884,10 @@ function renderMktBar(){
       line="Торги закрыты · откроются в "+hm(st.until)+
         (sameDay?" сегодня":" в "+DOWS[d.getDay()]+", "+d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}));
     } else line="Торги закрыты";
-    if(hol) line="Праздник · "+hol+" — торгов нет";
-    return '<div class="mkt-c'+((st.open&&!hol)?" on":"")+'">'+
-      '<div class="mkt-c-top"><i></i><b>'+m.name+'</b></div>'+
+    if(hol) line='<b style="color:#E5484D">Праздник · '+hol+'</b> — торгов по золоту нет';
+    return '<div class="mkt-c'+((st.open&&!hol)?" on":"")+'"'+
+      (hol?' style="border-color:rgba(229,72,77,.55);background:rgba(229,72,77,.08)"':'')+'>'+
+      '<div class="mkt-c-top"><i'+(hol?' style="background:#E5484D"':'')+'></i><b>'+m.name+'</b></div>'+
       '<div class="mkt-st">'+line+'</div>'+
       '<div class="mkt-hrs">Сегодня: <b>'+mktHoursLocal(m.k)+'</b><br>'+m.note+'</div></div>';
   }).join("");
