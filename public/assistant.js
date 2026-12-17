@@ -1113,7 +1113,7 @@
         rows.map(function (r) {
           return "<tr><td>#" + esc(r.a.acct) + "<br><span class='dim'>" +
             esc(r.a.siteName || r.a.site) + " · ×" + String(r.k).replace(".", ",") + "</span></td><td>" +
-            "активен<br><span class='dim'>оплачен до 25.12.2026</span>" + "</td><td>" + keyTxt(r) + "</td><td>" + esc(kycTxt(r)) + "</td></tr>";
+            "активен<br><span class='dim'>оплачен до 25.03.2027</span>" + "</td><td>" + keyTxt(r) + "</td><td>" + esc(kycTxt(r)) + "</td></tr>";
         }).join("") + "</table>" +
         "<br><b>Коротко:</b> прокси активны на всех " + rows.length +
         (news ? ", новорегов " + news : "") +
