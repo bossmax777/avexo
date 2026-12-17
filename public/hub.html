@@ -717,8 +717,42 @@ function mktSegs(dow){
   if(dow>=1&&dow<=5) out.push([s,24]);    /* сегодняшнее открытие */
   return out;
 }
+/* Праздничные выходные рынка золота (COMEX): в эти дни торгов нет */
+function mktEaster(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
+        g=Math.floor((b-f+1)/3),hh=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+        l=(32+2*e+2*i-hh-k)%7,m=Math.floor((a+11*hh+22*l)/451),
+        mo=Math.floor((hh+l-7*m+114)/31),da=((hh+l-7*m+114)%31)+1;
+  return new Date(Date.UTC(y,mo-1,da));
+}
+/* n-й день недели месяца; n<0 — последний */
+function mktNth(y,mo,dow,n){
+  if(n>0){ const d=new Date(Date.UTC(y,mo,1)); const add=(dow-d.getUTCDay()+7)%7;
+    return new Date(Date.UTC(y,mo,1+add+(n-1)*7)); }
+  const d=new Date(Date.UTC(y,mo+1,0)); const sub=(d.getUTCDay()-dow+7)%7;
+  return new Date(Date.UTC(y,mo+1,0-sub));
+}
+function mktHoliday(ts){
+  const t=ts||Date.now();
+  const W=new Date(t+mktOff(t));
+  const y=W.getUTCFullYear();
+  const key=d=>d.getUTCFullYear()+"-"+d.getUTCMonth()+"-"+d.getUTCDate();
+  const me=key(W);
+  const list=[
+    [new Date(Date.UTC(y,0,1)),"Новый год"],
+    [new Date(mktEaster(y).getTime()-2*86400000),"Страстная пятница"],
+    [mktNth(y,4,1,-1),"День памяти"],
+    [new Date(Date.UTC(y,6,4)),"День независимости США"],
+    [mktNth(y,8,1,1),"День труда"],
+    [mktNth(y,10,4,4),"День благодарения"],
+    [new Date(Date.UTC(y,11,25)),"Рождество"]
+  ];
+  for(let i=0;i<list.length;i++){ if(key(list[i][0])===me) return list[i][1]; }
+  return null;
+}
 function mktOpen(ts){
   ts=ts||Date.now();
+  if(mktHoliday(ts)) return false;
   const W=ts+mktOff(ts), d=new Date(W);
   const h=d.getUTCHours()+d.getUTCMinutes()/60;
   return mktSegs(d.getUTCDay()).some(([a,b])=>h>=a&&h<b);
@@ -841,6 +875,7 @@ function renderMktBar(){
   const hm=t=>new Date(t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
   const cards=MKT_KINDS.filter(m=>m.k==="gold").map(m=>{
     const st=mktAt(m.k);
+    const hol=mktHoliday(Date.now());
     let line;
     if(st.always) line="Торги идут · круглосуточно";
     else if(st.open) line="Торги идут · закрытие в "+hm(st.until);
@@ -849,7 +884,8 @@ function renderMktBar(){
       line="Торги закрыты · откроются в "+hm(st.until)+
         (sameDay?" сегодня":" в "+DOWS[d.getDay()]+", "+d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}));
     } else line="Торги закрыты";
-    return '<div class="mkt-c'+(st.open?" on":"")+'">'+
+    if(hol) line="Праздник · "+hol+" — торгов нет";
+    return '<div class="mkt-c'+((st.open&&!hol)?" on":"")+'">'+
       '<div class="mkt-c-top"><i></i><b>'+m.name+'</b></div>'+
       '<div class="mkt-st">'+line+'</div>'+
       '<div class="mkt-hrs">Сегодня: <b>'+mktHoursLocal(m.k)+'</b><br>'+m.note+'</div></div>';
