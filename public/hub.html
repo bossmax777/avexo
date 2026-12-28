@@ -1481,7 +1481,7 @@ function renderKpis(){
      торговый день, обе идут по живому счётчику, иначе они расходятся */
   $("whoSum").textContent=uw(balS);
   const inWork=(window.LV_SHOW&&window.LV_SHOW.on)?(bw+nx):live.length;
-  $("whoCnt").textContent=(bw+nx)+" кошельков · "+inWork+" в работе · прокси оплачен до "+PROXY_UNTIL;
+  $("whoCnt").textContent=(bw+nx)+" кошельков · "+inWork+" в работе · прокси (Нидерланды) оплачен до "+PROXY_UNTIL;
 }
 /* вывод по кошельку: порог и привязанный адрес задаёт админка площадки */
 function outOk(a){
@@ -1500,11 +1500,12 @@ function outTxt(a){
    Пока подпись не изменилась, карточки не пересобираются — иначе при 39
    кошельках DOM переписывался каждую секунду и подсветка строк «залипала». */
 function accsSig(){
+  const __lv=(window.LV_SHOW&&window.LV_SHOW.on)?("1"+((window.LV_SHOW.pairs||[])[0]||"")):"0";
   return S.accounts.map(a=>{
     const k=keyOf(a);
     if(a.error) return k+"|err";
     const w=winOf(a), p=paramsFor(a);
-    return [k,S.sel.has(k)?1:0,S.open.has(k)?1:0,w?1:0,w?(w.d.pair||""):"",w?w.d.hours:"",
+    return [__lv,k,S.sel.has(k)?1:0,S.open.has(k)?1:0,w?1:0,w?(w.d.pair||""):"",w?w.d.hours:"",
       p.pair,p.k,p.hours,p.share,p.dir||"up",pairOpen(p.pair)?1:0,((a.dyn||{}).fixDaily!==false)?1:0,
       outTxt(a),(((a.dyn||{}).fix||{}).last||"")].join("~");
   }).join("|");
@@ -1564,10 +1565,10 @@ function renderAccs(force){
           ' <span class="badge proxy">Прокси оплачен</span></b>'+
           '<small>'+(a.name||"Клиент")+' · сервер '+a.srv+(w?' · сессия '+(w.d.pair||"")
             :(window.LV_SHOW&&window.LV_SHOW.on
-              ?' · сценарий '+((window.LV_SHOW.pairs||[])[0]||"XAU/USD")
+              ?' · работает по сценарию · '+((window.LV_SHOW.pairs||[])[0]||"XAU/USD")
               :' · сессия не запущена'))+
             '<span data-live="left">'+(w?(w.en>Date.now()?' · осталось '+fmtLeft(w.en-Date.now()):' · сессия завершена'):'')+'</span>'+
-            '<span class="proxy-line"> · прокси активен до '+PROXY_UNTIL+' · <span data-live="proxy">'+proxyLeft()+'</span></span>'+
+            '<span class="proxy-line"> · прокси (Нидерланды) активен до '+PROXY_UNTIL+' · <span data-live="proxy">'+proxyLeft()+'</span></span>'+
             '</small></div>'+
         '<div class="acc-fig"><b class="num" data-live="cur">'+usd(cur)+'</b>'+
           '<span data-live="day" class="'+(day>=0?"up":"down")+'">за сутки '+sig(day)+'</span></div>'+
