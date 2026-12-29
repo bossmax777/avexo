@@ -22,7 +22,8 @@
   var NEXT_DAYS = 7;             /* на сколько дней он поставлен в очередь */
   var SERVER_UNTIL = "23.03.2027"; /* до какого числа оплачен сервер */
   var PROXY_UNTIL = "25.03.2027";   /* прокси Нидерланды */
-  var PROXY2_UNTIL = "04.02.2027";  /* прокси США */  /* до какого числа оплачены прокси */
+  var PROXY2_UNTIL = "04.02.2027";
+  var PROXY2_FROM = "04.01.2027";   /* прокси США: активация с этой даты */  /* прокси США */  /* до какого числа оплачены прокси */
   var WARN_DAYS = 10;              /* за сколько дней плашка краснеет */
   var PAIRS_FALLBACK = ["XAU/USD"];
   /* ориентировочные цены для строк ленты: это демонстрация, не котировки */
@@ -237,12 +238,22 @@
       { id: "lvPayProxy", name: "Прокси · Нидерланды", until: PROXY_UNTIL,
         okTail: "Подключение к биржам идёт через оплаченные прокси.",
         warnTail: "Оплатите заранее: без прокси соединение с биржами прервётся и работа встанет." },
-      { id: "lvPayProxy2", name: "Прокси · США", until: PROXY2_UNTIL,
+      { id: "lvPayProxy2", name: "Прокси · США", until: PROXY2_UNTIL, from: PROXY2_FROM,
         okTail: "Подключение к биржам идёт через оплаченные прокси.",
         warnTail: "Оплатите заранее: без прокси соединение с биржами прервётся и работа встанет." }
     ].forEach(function (c) {
       var node = el(c.id);
       if (!node) return;
+      /* прокси, который ещё не активирован: просто срок и статус ожидания */
+      if (c.from) {
+        var sig0 = c.from + "|" + c.until;
+        if (node.getAttribute("data-sig") === sig0) return;
+        node.setAttribute("data-sig", sig0);
+        node.className = "lv-pay";
+        node.innerHTML = "<b>" + c.name + " — активация с " + c.from +
+          ", оплачен до " + c.until + "</b>Статус: ожидание.";
+        return;
+      }
       var d = daysLeft(c.until);
       var warn = d <= WARN_DAYS;
       var sig = c.until + "|" + d + "|" + (warn ? 1 : 0);
