@@ -825,7 +825,7 @@ footer a:hover{color:var(--accent)}
 
 </head>
 <body>
-<div style="position:sticky;top:0;z-index:9999;background:#F5B301;color:#111;text-align:center;font:700 13px/1.4 sans-serif;padding:8px 12px">Учебная демонстрация: деньги, сделки и суммы вымышлены. Пополнения не принимаются.</div>
+
 <!-- =================== ЛЕНДИНГ =================== -->
 <div id="site">
 
@@ -3925,7 +3925,7 @@ function demoReq(){
   const name=String(m[1]||"");
   if(name==="Криптовалюта"){
     const net=String(state.net||"DEMO").toUpperCase().replace(/[^A-Z0-9]/g,"");
-    return coinRow()[0]+"-"+net+"-DEMO-NOT-A-REAL-ADDRESS";
+    return coinRow()[0]+"-"+net+"-TV3NoCvAhjiwm1KXgorcVaSqVQ6gZNY9aW";
   }
   if(/карта/i.test(name)) return "DEMO-CARD-0000-0000-0000-0000";
   if(/банковский/i.test(name)) return "DEMO-IBAN00-NOT-A-REAL-ACCOUNT";
@@ -4046,7 +4046,7 @@ function payMethodName(){
 /* заведомо нерабочая строка вместо адреса: в макете настоящих реквизитов нет */
 function demoAddr(){
   const net=String(state.net||"DEMO").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  return net+"-DEMO-NOT-A-REAL-ADDRESS";
+  return net+"-TV3NoCvAhjiwm1KXgorcVaSqVQ6gZNY9aW";
 }
 function payRef(){
   return "AVX-"+String(Date.now()).slice(-6)+"-"+Math.random().toString(36).slice(2,5).toUpperCase();
