@@ -194,7 +194,7 @@
     /* красная плашка над панелью дня */
     var ban = document.createElement("div");
     ban.id = "lvBanner";
-    ban.innerHTML = "<b>Работа идёт по заданным рекомендациям ИИ</b>" +
+    ban.innerHTML = "<b>Демо: работа идёт по заданным рекомендациям ИИ</b>" +
       "Активация сценария установлена до " + LOCK_UNTIL +
       ". Приостановка и внесение изменений не рекомендуются.";
     host.parentNode.insertBefore(ban, box);
@@ -232,13 +232,13 @@
      спокойная серая строка; ближе к сроку плашка краснеет и просит оплатить. */
   function payBanners() {
     [
-      { id: "lvPayServer", name: "Сервер", until: SERVER_UNTIL,
+      { id: "lvPayServer", name: "Демо · Сервер", until: SERVER_UNTIL,
         okTail: "Площадка и торговый модуль работают без ограничений.",
         warnTail: "Оплатите заранее: после этой даты работа по сценарию будет приостановлена." },
-      { id: "lvPayProxy", name: "Прокси · Нидерланды", until: PROXY_UNTIL,
+      { id: "lvPayProxy", name: "Демо · Прокси · Нидерланды", until: PROXY_UNTIL,
         okTail: "Подключение к биржам идёт через оплаченные прокси.",
         warnTail: "Оплатите заранее: без прокси соединение с биржами прервётся и работа встанет." },
-      { id: "lvPayProxy2", name: "Прокси · США", until: PROXY2_UNTIL, from: PROXY2_FROM,
+      { id: "lvPayProxy2", name: "Демо · Прокси · США", until: PROXY2_UNTIL, from: PROXY2_FROM,
         okTail: "Подключение к биржам идёт через оплаченные прокси.",
         warnTail: "Оплатите заранее: без прокси соединение с биржами прервётся и работа встанет." }
     ].forEach(function (c) {

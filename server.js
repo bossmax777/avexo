@@ -1366,15 +1366,15 @@ app.post('/api/admin/mass-day/undo', requireAdmin, async (req, res) => {
    Аккаунт подключается номером кошелька и ключом REST API, выпущенным в кабинете.
    Ордера на биржу не отправляются: бот включает тот же сценарий, что и в кабинете. */
 const HUB_SITES = {
-  bw: { users: 'users',        cfg: 'site_config',        label: 'BullWaves', brand: 'BullWaves' },
-  nx: { users: 'users_nordis', cfg: 'site_config_nordis', label: 'FxPro',    brand: 'FxPro' }
+  bw: { users: 'users',        cfg: 'site_config',        label: 'DemoA', brand: 'DemoA' },
+  nx: { users: 'users_nordis', cfg: 'site_config_nordis', label: 'DemoB',    brand: 'DemoB' }
 };
 function hubSrv(site, v) {
   const s = HUB_SITES[site] || HUB_SITES.bw;
   let n = String(v || s.brand).trim().replace(/[<>"']/g, '').slice(0, 24);
   n = n.replace(/[-_ ]?(demo|live|real)$/i, '').replace(/[-_ ]+$/, '');
   if (!n) n = s.brand;
-  return n + '-LIVE';
+  return n + '-DEMO';
 }
 const FEES_CACHE = {};
 async function hubFees(site) {
