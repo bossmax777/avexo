@@ -348,7 +348,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </style>
 </head>
 <body>
-<div style="position:sticky;top:0;z-index:9999;background:#F5B301;color:#111;text-align:center;font:700 13px/1.4 sans-serif;padding:8px 12px">Учебная демонстрация: деньги, сделки и суммы вымышлены. Пополнения не принимаются.</div>
 
 <header class="top">
   <div class="wrap top-in">
@@ -362,7 +361,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </svg>
       Verdix AI <i>Multi</i>
     </span>
-    <span class="pill demo"><i class="dot"></i>Демо</span>
+    <span class="pill demo"><i class="dot"></i>LIVE</span>
     <span class="sp"></span>
     <span class="pill live hidden" id="pillLive"><i class="dot"></i><b id="pillCnt">0</b>&nbsp;<span id="pillWord">подключённых аккаунтов</span></span>
     <div class="who hidden" id="who"><b id="whoSum">—</b><small id="whoCnt">—</small></div>
@@ -419,8 +418,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         что открывает админку площадки.</p>
       <div class="field" style="margin-top:10px"><label>Площадки</label>
         <div class="seg" id="regSites">
-          <button data-s="bw" class="on">DemoA</button>
-          <button data-s="nx" class="on">DemoB</button>
+          <button data-s="bw" class="on">BullWaves</button>
+          <button data-s="nx" class="on">FxPro</button>
         </div></div>
       <div class="field"><label for="regList">Список кабинетов</label>
         <textarea id="regList" rows="4" style="width:100%;box-sizing:border-box;padding:11px 13px;
@@ -449,7 +448,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <b id="mktStopT">Биржа закрыта</b>
       <span id="mktStopS">Торги приостановлены</span>
     </div>
-    <span class="mkt-demo">Демо</span>
+    <span class="mkt-demo">LIVE</span>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -576,7 +575,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="cs-modal" id="csModal" hidden>
   <div class="cs-win" id="cash" role="dialog" aria-modal="true" aria-label="Вывод средств">
     <div class="panel-head">
-      <h3>Вывод средств <span class="badge demo">Демо</span></h3>
+      <h3>Вывод средств <span class="badge demo">LIVE</span></h3>
       <button class="btn btn-sm" id="csClose" title="Закрыть">✕</button>
     </div>
 
@@ -611,7 +610,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         </div>
 
         <div class="cs-req">
-          <div class="cs-req-h">Расчёт заявки <span class="badge demo">Демо</span></div>
+          <div class="cs-req-h">Расчёт заявки <span class="badge demo">LIVE</span></div>
           <div class="cs-kv"><span>Владелец кошелька</span><b id="csOwnOut">—</b></div>
           <div class="cs-kv"><span>Вывод</span><b id="csOutOpen" style="color:#E5484D">Недоступно до 15 февраля 2027 года</b></div>
           <div class="cs-kv"><span>Способ</span><b id="csOutM">—</b></div>
@@ -1338,7 +1337,7 @@ function forecast(balance,p,fees){
 }
 
 /* ============ отрисовка ============ */
-function siteBadge(s){ return '<span class="badge '+s+'">'+(s==="nx"?"DemoB":"DemoA")+'</span>'; }
+function siteBadge(s){ return '<span class="badge '+s+'">'+(s==="nx"?"FxPro":"BullWaves")+'</span>'; }
 /* прокси: оплачен и активирован до указанной даты — срок общий для всех кошельков */
 const PROXY_UNTIL="25.03.2027";
 function proxyEnd(){
@@ -1427,7 +1426,7 @@ function renderKpis(){
   const uw=v=>waiting?"—":usd(v), sw=v=>waiting?"—":sig(v);
   $("kpis").innerHTML=
     kpi("#7C5CFF",KPI_IC.wallet,"Суммарный капитал",uw(balS),"",
-        (bw+nx)+" кошельков · DemoA "+bw+" · DemoB "+nx+" · демо-средства")+
+        (bw+nx)+" кошельков · BullWaves "+bw+" · FxPro "+nx+" · ")+
     kpi("#2196B0",KPI_IC.day,"Доход за торговые сутки",sw(dayS),dayS>=0?"up":"down",
         waiting?"считаем ход дня…"
           /* подпись должна совпадать с тем днём, который считает счётчик */
@@ -1532,7 +1531,7 @@ function renderAccs(force){
     return '<div class="acc'+(S.sel.has(k)?" sel":"")+(S.open.has(k)?" open":"")+'" data-k="'+k+'">'+
       '<div class="acc-top" data-tog="'+k+'">'+
         '<div class="acc-chk" data-chk="'+k+'">✓</div>'+
-        '<div class="acc-name"><b>#'+a.acct+' '+siteBadge(a.site)+' <span class="badge demo">Демо</span>'+
+        '<div class="acc-name"><b>#'+a.acct+' '+siteBadge(a.site)+' <span class="badge demo">LIVE</span>'+
           ' <span class="badge proxy">Прокси оплачен</span></b>'+
           '<small>'+(a.name||"Клиент")+' · сервер '+a.srv+(w?' · сессия '+(w.d.pair||"")
             :(window.LV_SHOW&&window.LV_SHOW.on
@@ -2104,7 +2103,7 @@ function renderPairLive(){
   const open=pairOpen(p);
   if(tag){
     tag.className="pair-live "+(open?"on":"off");
-    tag.textContent=open?"ДЕМО":"закрыто до "+pairOpenAt(p);
+    tag.textContent=open?"LIVE":"закрыто до "+pairOpenAt(p);
   }
   if(btn){
     btn.disabled=!open;
