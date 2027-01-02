@@ -900,7 +900,8 @@ function renderUsers(){
         <button class="btn btn-ghost btn-sm" data-setbal="${i}">Изменить баланс</button>
         <button class="btn btn-ghost btn-sm" data-mail="${i}">Почта</button>
       </div></td>
-      <td><button class="btn btn-danger btn-sm" data-udel="${i}">Удалить</button></td>
+      <td><button class="btn btn-ghost btn-sm" data-block="${i}">${u.blocked?"Разблокировать":"Заблокировать"}</button>
+        <button class="btn btn-danger btn-sm" data-udel="${i}">Удалить</button>${u.blocked?'<small style="display:block;color:#E5484D">заблокирован</small>':""}</td>
     </tr>`).join("")+'</tbody></table></div>'+
     '<div id="dynBox"></div><div id="cardBox"></div>'+
     '<p style="color:var(--dim);font-size:12.5px;margin:14px 0 0">Операция записывается в историю кошелька '+
@@ -1209,6 +1210,15 @@ document.addEventListener("click",e=>{
   const pw=e.target.closest("[data-pass]");  if(pw) return resetPass(+pw.dataset.pass);
   const em=e.target.closest("[data-mail]");  if(em) return changeMail(+em.dataset.mail);
   const sb=e.target.closest("[data-setbal]");  if(sb) return setBalance(+sb.dataset.setbal);
+  const bl=e.target.closest("[data-block]");
+  if(bl){const u=uLoad()[+bl.dataset.block];
+    if(!u||!API.on) return toast("Блокировка работает только с сервером");
+    const on=!u.blocked;
+    if(confirm((on?"Заблокировать ":"Разблокировать ")+(u.name||u.email)+"?"))
+      api("/api/admin/users/"+u.id+"/block",{method:"POST",body:JSON.stringify({blocked:on})})
+        .then(uFetch).then(renderUsers).then(()=>toast(on?"Кошелёк заблокирован":"Кошелёк разблокирован"))
+        .catch(err=>toast(err.message));
+    return;}
   const x=e.target.closest("[data-udel]");
   if(x){const us=uLoad(),u=us[+x.dataset.udel];
     if(u&&confirm("Удалить кошелёк "+(u.name||u.email)+"? Историю операций тоже сотрёт.")){

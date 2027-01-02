@@ -103,10 +103,12 @@ ALTER TABLE bot_keys ADD COLUMN IF NOT EXISTS days INT NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS botkey_until TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_addr TEXT NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_min NUMERIC(18,2) NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked BOOLEAN NOT NULL DEFAULT false;
 /* вторая площадка живёт в этой же базе; если её таблица уже создана — добавляем поля и ей */
 DO $$ BEGIN
   IF to_regclass('public.users_nordis') IS NOT NULL THEN
     ALTER TABLE users_nordis ADD COLUMN IF NOT EXISTS botkey_until TIMESTAMPTZ;
+    ALTER TABLE users_nordis ADD COLUMN IF NOT EXISTS blocked BOOLEAN NOT NULL DEFAULT false;
     ALTER TABLE users_nordis ADD COLUMN IF NOT EXISTS payout_addr TEXT NOT NULL DEFAULT '';
     ALTER TABLE users_nordis ADD COLUMN IF NOT EXISTS payout_min NUMERIC(18,2) NOT NULL DEFAULT 0;
   END IF;

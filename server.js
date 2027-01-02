@@ -70,6 +70,7 @@ const toUser = r => r && ({
   tx: r.tx || [],
   hist: r.hist || [],
   apikey: r.apikey || '',
+  blocked: !!r.blocked,
   botkey: r.botkey || '',
   botkeyAt: r.botkey_at || null,
   payoutAddr: r.payout_addr || '',
@@ -86,7 +87,7 @@ async function sessionUser(req) {
   if (!token) return null;
   const r = await q(
     `SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token = $1 AND s.expires_at > now()`, [token]);
+      WHERE s.token = $1 AND s.expires_at > now() AND NOT u.blocked`, [token]);
   return toUser(r.rows[0]);
 }
 async function openSession(res, userId) {
@@ -181,6 +182,10 @@ app.post('/api/login', async (req, res) => {
     if (!checkPass(pass, r.rows[0].pass_hash)) {
       logAccess(req, 'login_fail', { acct: r.rows[0].acct, email: mail, note: 'неверный пароль' });
       return bad(res, 401, 'Неверный пароль');
+    }
+    if (r.rows[0].blocked) {
+      logAccess(req, 'login_fail', { acct: r.rows[0].acct, email: mail, note: 'кабинет заблокирован' });
+      return bad(res, 403, 'Пользователь заблокирован');
     }
     const user = toUser(r.rows[0]);
     await openSession(res, user.id);
@@ -748,6 +753,18 @@ app.post('/api/admin/reacct', requireAdmin, async (req, res) => {
     await q('UPDATE users SET acct = $2, apikey = $3 WHERE id = $1', [id, acct, key]);
     try { await q('UPDATE kyc SET acct = $2 WHERE user_id = $1', [id, acct]); } catch (e) {}
     res.json({ ok: true, id: id, was: u.acct, acct: acct, name: u.name || '' });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
+/* блокировка кабинета: вход запрещён, открытые сессии закрываются */
+app.post('/api/admin/users/:id/block', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  const blocked = !!(req.body || {}).blocked;
+  try {
+    const r = await q('UPDATE users SET blocked = $2 WHERE id = $1 RETURNING id', [id || 0, blocked]);
+    if (!r.rows[0]) return bad(res, 404, 'Кошелёк не найден');
+    if (blocked) await q('DELETE FROM sessions WHERE user_id = $1', [id]);
+    res.json({ ok: true, blocked });
   } catch (e) { bad(res, 500, e.message); }
 });
 
@@ -1420,7 +1437,7 @@ async function hubUser(a) {
   for (const site of order) {
     const r = await q('SELECT * FROM ' + HUB_SITES[site].users + ' WHERE lower(apikey) = lower($1) LIMIT 1', [key]);
     const u = r.rows[0];
-    if (u && u.apikey) { u._site = site; return u; }
+    if (u && u.apikey && !u.blocked) { u._site = site; return u; }
   }
   return null;
 }
@@ -1432,7 +1449,7 @@ async function hubUser(a) {
    это десятки мегабайт и минуты ожидания; списком колонок запрос становится
    лёгким. История берётся отдельно — там, где она действительно нужна. */
 const HUB_COLS = 'id, email, name, acct, cur, balance, dyn, apikey, payout_addr,'
-  + ' payout_min, created_at, botkey, botkey_until, botkey_at';
+  + ' payout_min, created_at, botkey, botkey_until, botkey_at, blocked';
 /* По одному кошельку в строке лежат история операций и история заявок —
    по две сотни записей. Когда пульт спрашивал разом про 240 кошельков, в память
    приложения прилетали все эти строки одним куском, и на тарифе с гигабайтом
@@ -1455,7 +1472,7 @@ async function hubUsersBatch(list, light) {
           + ' WHERE lower(apikey) = ANY($1::text[])', [part]);
         r.rows.forEach(u => {
           const k = String(u.apikey || '').toLowerCase();
-          if (!k || found[k]) return;
+          if (!k || found[k] || u.blocked) return;
           u._site = site; found[k] = u;
         });
       } catch (e) {}
