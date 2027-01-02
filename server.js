@@ -768,8 +768,20 @@ app.post('/api/admin/users/:id/block', requireAdmin, async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
+/* были ли торги после указанного момента: итоги дня и сделки из операций и истории */
+function tradedSince(u, since) {
+  const rows = [].concat(Array.isArray(u.tx) ? u.tx : [], Array.isArray(u.hist) ? u.hist : []);
+  return rows.some(t => {
+    if (!Array.isArray(t)) return false;
+    const trade = /Результат дня|Итог торгового дня|BUY|SELL|Сделка/i.test(String(t[1] || ''))
+      || /^[A-Z]{3,5}(\/[A-Z]{3})?$/.test(String(t[2] || ''));
+    const d = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(String(t[0] || '').trim());
+    return trade && !!d && Date.UTC(+d[3], +d[2] - 1, +d[1] + 1) > since;
+  });
+}
 /* массовая блокировка неактивных на обеих площадках.
-   Неактивный: сценарий не запущен, кабинет старше срока и за срок не было ни одного входа.
+   Неактивный: за срок не было ни сделок, ни итогов дня, действующего сценария нет,
+   кабинет старше срока.
    dry — только посчитать; undo — разблокировать заблокированных этой кнопкой. */
 app.post('/api/admin/block-inactive', requireAdmin, async (req, res) => {
   const b = req.body || {};
@@ -783,21 +795,18 @@ app.post('/api/admin/block-inactive', requireAdmin, async (req, res) => {
         out[site] = r.rows.length;
         continue;
       }
-      const r = await q('SELECT u.id FROM ' + users + ' u'
-        + " WHERE NOT u.blocked AND COALESCE(u.dyn->>'on', 'false') <> 'true'"
-        + ' AND u.created_at < now() - make_interval(days => $2)'
-        + " AND NOT EXISTS (SELECT 1 FROM access_log l WHERE l.site = $1 AND l.kind <> 'login_fail'"
-        + ' AND (l.acct = u.acct OR lower(l.email) = lower(u.email))'
-        + ' AND l.at > now() - make_interval(days => $2))', [site, days]);
-      const ids = r.rows.map(x => x.id);
+      const r = await q('SELECT id, tx, hist FROM ' + users
+        + ' WHERE NOT blocked AND created_at < now() - make_interval(days => $1)'
+        + " AND NOT (COALESCE(dyn->>'on', 'false') = 'true'"
+        + " AND COALESCE(NULLIF(dyn->>'endsAt', '')::timestamptz > now(), false))", [days]);
+      const ids = r.rows.filter(u => !tradedSince(u, Date.now() - days * 86400000)).map(x => x.id);
       out[site] = ids.length;
       if (!b.dry && ids.length) {
         await q('UPDATE ' + users + ' SET blocked = true, blocked_auto = true WHERE id = ANY($1)', [ids]);
         await q('DELETE FROM ' + sessions + ' WHERE user_id = ANY($1)', [ids]);
       }
     }
-    const log = await q('SELECT min(at) AS since FROM access_log');
-    res.json({ ok: true, days, bw: out.bw, nx: out.nx, since: log.rows[0].since });
+    res.json({ ok: true, days, bw: out.bw, nx: out.nx });
   } catch (e) { bad(res, 500, e.message); }
 });
 

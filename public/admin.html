@@ -879,7 +879,7 @@ function renderUsers(){
     box.innerHTML='<p style="color:var(--dim);font-size:13.5px">Пока никто не зарегистрировался. '+
       'Откройте сайт, нажмите «Регистрация» — кошелёк появится здесь.</p>'; return;
   }
-  box.innerHTML='<p><button class="btn btn-danger btn-sm" data-blockidle="1">Заблокировать неактивных за 7 дней</button> '+
+  box.innerHTML='<p><button class="btn btn-danger btn-sm" data-blockidle="1">Заблокировать без торгов 7 дней</button> '+
     '<button class="btn btn-ghost btn-sm" data-blockidle="undo">Отменить массовую блокировку</button></p>'+
     '<div class="u-scroll"><table class="u"><thead><tr>'+
     '<th>Пользователь</th><th>Номер счёта</th><th>Баланс</th><th>Операция</th><th></th>'+
@@ -1223,9 +1223,8 @@ document.addEventListener("click",e=>{
         send({undo:true}).then(r=>done("Разблокировано: "+(r.bw+r.nx))).catch(fail);
       return;}
     send({days:7,dry:true}).then(r=>{
-      if(!(r.bw+r.nx)) return toast("Неактивных за 7 дней нет");
-      const since=r.since?new Date(r.since).toLocaleDateString("ru-RU"):"—";
-      if(confirm("Будет заблокировано: DemoA "+r.bw+", DemoB "+r.nx+". Журнал входов ведётся с "+since+". Продолжить?"))
+      if(!(r.bw+r.nx)) return toast("Кошельков без торгов за 7 дней нет");
+      if(confirm("Будет заблокировано: DemoA "+r.bw+", DemoB "+r.nx+". Это кошельки без торгов за 7 дней. Продолжить?"))
         return send({days:7}).then(x=>done("Заблокировано: "+(x.bw+x.nx)));
     }).catch(fail);
     return;}
