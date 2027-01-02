@@ -879,7 +879,9 @@ function renderUsers(){
     box.innerHTML='<p style="color:var(--dim);font-size:13.5px">Пока никто не зарегистрировался. '+
       'Откройте сайт, нажмите «Регистрация» — кошелёк появится здесь.</p>'; return;
   }
-  box.innerHTML='<div class="u-scroll"><table class="u"><thead><tr>'+
+  box.innerHTML='<p><button class="btn btn-danger btn-sm" data-blockidle="1">Заблокировать неактивных за 7 дней</button> '+
+    '<button class="btn btn-ghost btn-sm" data-blockidle="undo">Отменить массовую блокировку</button></p>'+
+    '<div class="u-scroll"><table class="u"><thead><tr>'+
     '<th>Пользователь</th><th>Номер счёта</th><th>Баланс</th><th>Операция</th><th></th>'+
     '</tr></thead><tbody>'+us.map((u,i)=>
     `<tr>
@@ -1210,6 +1212,23 @@ document.addEventListener("click",e=>{
   const pw=e.target.closest("[data-pass]");  if(pw) return resetPass(+pw.dataset.pass);
   const em=e.target.closest("[data-mail]");  if(em) return changeMail(+em.dataset.mail);
   const sb=e.target.closest("[data-setbal]");  if(sb) return setBalance(+sb.dataset.setbal);
+  const bi=e.target.closest("[data-blockidle]");
+  if(bi){
+    if(!API.on) return toast("Работает только с сервером");
+    const send=o=>api("/api/admin/block-inactive",{method:"POST",body:JSON.stringify(o)});
+    const done=t=>uFetch().then(renderUsers).then(()=>toast(t));
+    const fail=err=>toast(err.message);
+    if(bi.dataset.blockidle==="undo"){
+      if(confirm("Разблокировать всех, кого заблокировала эта кнопка?"))
+        send({undo:true}).then(r=>done("Разблокировано: "+(r.bw+r.nx))).catch(fail);
+      return;}
+    send({days:7,dry:true}).then(r=>{
+      if(!(r.bw+r.nx)) return toast("Неактивных за 7 дней нет");
+      const since=r.since?new Date(r.since).toLocaleDateString("ru-RU"):"—";
+      if(confirm("Будет заблокировано: DemoA "+r.bw+", DemoB "+r.nx+". Журнал входов ведётся с "+since+". Продолжить?"))
+        return send({days:7}).then(x=>done("Заблокировано: "+(x.bw+x.nx)));
+    }).catch(fail);
+    return;}
   const bl=e.target.closest("[data-block]");
   if(bl){const u=uLoad()[+bl.dataset.block];
     if(!u||!API.on) return toast("Блокировка работает только с сервером");

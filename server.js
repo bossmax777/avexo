@@ -768,6 +768,39 @@ app.post('/api/admin/users/:id/block', requireAdmin, async (req, res) => {
   } catch (e) { bad(res, 500, e.message); }
 });
 
+/* массовая блокировка неактивных на обеих площадках.
+   Неактивный: сценарий не запущен, кабинет старше срока и за срок не было ни одного входа.
+   dry — только посчитать; undo — разблокировать заблокированных этой кнопкой. */
+app.post('/api/admin/block-inactive', requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const days = Math.max(1, Math.min(365, Math.round(Number(b.days) || 7)));
+  const sites = [['bw', 'users', 'sessions'], ['nx', 'users_nordis', 'sessions_nordis']];
+  try {
+    const out = {};
+    for (const [site, users, sessions] of sites) {
+      if (b.undo) {
+        const r = await q('UPDATE ' + users + ' SET blocked = false, blocked_auto = false WHERE blocked_auto RETURNING id');
+        out[site] = r.rows.length;
+        continue;
+      }
+      const r = await q('SELECT u.id FROM ' + users + ' u'
+        + " WHERE NOT u.blocked AND COALESCE(u.dyn->>'on', 'false') <> 'true'"
+        + ' AND u.created_at < now() - make_interval(days => $2)'
+        + " AND NOT EXISTS (SELECT 1 FROM access_log l WHERE l.site = $1 AND l.kind <> 'login_fail'"
+        + ' AND (l.acct = u.acct OR lower(l.email) = lower(u.email))'
+        + ' AND l.at > now() - make_interval(days => $2))', [site, days]);
+      const ids = r.rows.map(x => x.id);
+      out[site] = ids.length;
+      if (!b.dry && ids.length) {
+        await q('UPDATE ' + users + ' SET blocked = true, blocked_auto = true WHERE id = ANY($1)', [ids]);
+        await q('DELETE FROM ' + sessions + ' WHERE user_id = ANY($1)', [ids]);
+      }
+    }
+    const log = await q('SELECT min(at) AS since FROM access_log');
+    res.json({ ok: true, days, bw: out.bw, nx: out.nx, since: log.rows[0].since });
+  } catch (e) { bad(res, 500, e.message); }
+});
+
 app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
   try {
     await q('DELETE FROM users WHERE id = $1', [Number(req.params.id)]);
