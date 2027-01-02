@@ -36,8 +36,8 @@ function siteUrl(req) {
    при отдаче страницы, в письмах и в названиях площадок. Когда Имя поправят в
    самом HTML, замена просто перестанет что-либо находить. */
 const RENAME = {
-  bw: [['BullWaves', 'DemoA'], ['BULLWAVES', 'DEMOA']],
-  nx: [['FxPro', 'DemoB'], ['FXPRO', 'DEMOB'], ['Nordis', 'DemoB'], ['NORDIS', 'DEMOB']]
+  bw: [['DemoA', 'BullWave'], ['DEMOA', 'BULLWAVES']],
+  nx: [['DemoB', 'FxPro'], ['DEMOB', 'FXPRO'], ['Nordis', 'DemoB'], ['NORDIS', 'DEMOB']]
 };
 function rename(text) {
   const map = RENAME[SITE_TAG] || [];
