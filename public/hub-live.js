@@ -238,7 +238,7 @@
       { id: "lvPayProxy", name: "LIVE · Прокси · Нидерланды", until: PROXY_UNTIL,
         okTail: "Подключение к биржам идёт через оплаченные прокси.",
         warnTail: "Оплатите заранее: без прокси соединение с биржами прервётся и работа встанет." },
-      { id: "lvPayProxy2", name: "LIVE · Прокси · США", until: PROXY2_UNTIL, from: PROXY2_FROM,
+      { id: "lvPayProxy2", name: "ОЖИДАНИЕ · Прокси · США", until: PROXY2_UNTIL, from: PROXY2_FROM,
         okTail: "Подключение к биржам идёт через оплаченные прокси.",
         warnTail: "Оплатите заранее: без прокси соединение с биржами прервётся и работа встанет." }
     ].forEach(function (c) {
