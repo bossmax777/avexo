@@ -121,7 +121,7 @@
           "</div></div>";
       }).join("") : '<div class="ntf-empty">Пока пусто. Здесь появятся итоги торгового дня, ' +
         "предупреждения о рисках, заявки на вывод и пополнение, ответы поддержки.</div>") +
-      '<div class="ntf-foot">Учебный демонстрационный стенд: события относятся к демо-кошелькам.</div>';
+      '<div class="ntf-foot"></div>';
     var all = S.panel.querySelector(".ntf-all");
     if (all) all.onclick = function () { readAll(); };
   }
